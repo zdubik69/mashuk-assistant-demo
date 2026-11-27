@@ -1,0 +1,9 @@
+{
+  "name": "mashuk-assistant-prototype",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Прототип ИИ-помощника подбора курсов «Цифровой Машук»",
+  "scripts": {
+    "dev": "node server.js"
+  }
+}
