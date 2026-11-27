@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИИ-помощник подбора курсов — Цифровой Машук (прототип v1.0)</title>
+</head>
+<body style="margin:0;min-height:100vh;padding:24px;background:#0F1720;display:flex;align-items:center;justify-content:center;">
+<!-- ============================================================
+     ВИЗУАЛЬНЫЙ ПРОТОТИП: ИИ-помощник подбора курсов «Машук Онлайн»
+     Стиль: брендбук ЦЗ «Машук» (Визуальная концепция, курс 7)
+     Цвета: Soft Cream #F4EFE6, Wood Brown #0F1720, Sky Cyan #C7E6F8,
+            Primary Blue #2F6CB0, Deep Navy #143B69, Warm Coral #E26A66,
+            Accent Red #D3433B
+     Логика диалога в этом прототипе имитирует LLM-слой детектором
+     ключевых слов. В проде: LLM ведёт диалог, рекомендации выдаёт
+     скоринговая матрица «курс × роль × тема».
+     ============================================================ -->
+<style>
+.mw{font-family:'Segoe UI',system-ui,sans-serif;max-width:600px;margin:0 auto;background:#F4EFE6;border-radius:16px;overflow:hidden;color:#0F1720;border:1px solid #e2dccd}
+.mw button,input{font:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#143B69}
+.logo{color:#F4EFE6;font-size:12px;letter-spacing:3px;font-weight:600}
+.brand{font-size:12px;color:#C7E6F8;letter-spacing:1px}
+.hero{padding:18px 20px 6px}
+.hero h2{margin:0;font-size:20px;letter-spacing:1.5px;font-weight:700}
+.hero p{margin:6px 0 0;font-size:13px;color:#4a4a44}
+.chat{display:flex;flex-direction:column;height:330px;margin:12px 20px 0;border:1px solid #ddd6c6;border-radius:12px;background:#FBF8F1}
+.log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;align-items:flex-end}
+.fox{width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #fff;box-shadow:0 1px 3px rgba(15,23,32,.2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.msg{max-width:80%;padding:9px 13px;font-size:14px;line-height:20px}
+.bot{background:#C7E6F8;border-radius:12px 12px 12px 3px;color:#143B69}
+.me{background:#fff;border:1px solid #ddd6c6;border-radius:12px 12px 3px 12px;align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.chip{font-size:13px;padding:6px 13px;border:1.5px solid #2F6CB0;border-radius:20px;background:#fff;color:#2F6CB0;cursor:pointer}
+.chip:hover{background:#2F6CB0;color:#fff}
+.inrow{display:flex;gap:8px;padding:12px 14px;border-top:1px solid #e2dccd;background:#F4EFE6}
+.inrow input{flex:1;padding:10px 14px;border:1.5px solid #c9c1ae;border-radius:20px;font-size:14px;background:#fff;color:#0F1720}
+.inrow button{padding:10px 18px;border:none;border-radius:20px;background:#2F6CB0;color:#fff;cursor:pointer;font-size:14px;font-weight:600}
+.priv{font-size:11px;color:#8a857a;text-align:center;padding:8px 20px 12px;margin:0}
+.res{padding:18px 20px}
+.res h3{margin:0 0 2px;font-size:19px;letter-spacing:1px}
+.res .sub{font-size:13px;color:#5a564c;margin:0 0 14px}
+.card{display:flex;justify-content:space-between;gap:12px;background:#fff;border:1px solid #ddd6c6;border-radius:12px;padding:13px 16px;margin-bottom:10px}
+.card .t{margin:0 0 3px;font-size:15px;font-weight:700}
+.card .m{margin:0;font-size:12.5px;color:#5a564c}
+.pill{display:inline-block;font-size:11px;border-radius:12px;padding:2px 10px;margin-top:7px}
+.pill.b{background:#2F6CB0;color:#fff}
+.pill.r{background:#D3433B;color:#fff}
+.pct{font-weight:700;font-size:14px;color:#143B69;white-space:nowrap}
+.mats{margin-top:14px}
+.lbl{font-size:11px;letter-spacing:2px;color:#8a857a;margin:0 0 8px}
+.mat{display:flex;justify-content:space-between;width:100%;text-align:left;padding:9px 16px;border:1.5px dashed #c9c1ae;border-radius:12px;margin-bottom:8px;font-size:13.5px;background:transparent;color:#0F1720;cursor:pointer}
+.mat:hover{border-color:#2F6CB0}
+.cta{display:flex;gap:8px;margin-top:12px}
+.pri{flex:1;padding:11px;border:none;border-radius:22px;background:#E26A66;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.sec{padding:11px 16px;border:1.5px solid #2F6CB0;border-radius:22px;background:transparent;color:#2F6CB0;font-size:14px;cursor:pointer}
+</style>
+<div class="mw">
+  <div class="top"><span class="brand">ЦИФРОВОЙ МАШУК</span><span class="logo">МАШУК · ЦЕНТР ЗНАНИЙ</span></div>
+  <div class="hero"><h2>Подберу курс за 2 минуты</h2><p>Отвечайте кнопками или пишите своими словами — пойму и то, и то.</p></div>
+  <div class="chat">
+    <div class="log" id="log"></div>
+    <div class="chips" id="chips"></div>
+    <div class="inrow"><input id="inp" placeholder="Например: вожу школьный театр…"><button id="send">Отправить</button></div>
+  </div>
+  <p class="priv">Отвечая, вы соглашаетесь с политикой обработки персональных данных ЦЗ «Машук»</p>
+</div>
+<script>
+const C=[
+ {n:"ИИ в работе наставника",m:"6 модулей: практика, тексты, документы, планёрки",roles:["педагог","наставник"],themes:["ии","наставничество"],t:"≈ 8 ч"},
+ {n:"Талантливая молодёжь",m:"Кейсы сопровождения одарённых",roles:["педагог","наставник","руководитель"],themes:["молодёжь","наставничество"],t:"≈ 12 ч"},
+ {n:"Социальная архитектура",m:"Проектирование молодёжных и социальных проектов",roles:["руководитель","наставник"],themes:["молодёжь"],t:"≈ 10 ч"},
+ {n:"Театральная педагогика",m:"Видеомастер-классы для педагогов и школьных театров",roles:["педагог"],themes:["театр"],t:"≈ 6 ч"},
+ {n:"Наставничество в спорте",m:"Отраслевой модуль линейки «Наставничество»",roles:["наставник"],themes:["наставничество","спорт"],t:"≈ 10 ч"},
+ {n:"Наставничество в медицине",m:"Отраслевой модуль линейки «Наставничество»",roles:["врач"],themes:["наставничество"],t:"≈ 10 ч"},
+ {n:"Молодёжная политика: от студента к специалисту",m:"Онлайн-курс для вузов, совместно с ГУП",roles:["студент"],themes:["молодёжь"],t:"≈ 8 ч"},
+ {n:"Культура взаимодействия на гос службе",m:"Курс + документальный фильм + социальная кампания",roles:["госслужащий"],themes:["наставничество"],t:"≈ 12 ч"},
+ {n:"Цифровые технологии и ИИ в спорте",m:"Мастер-класс для тренеров и управленцев РСБИ",roles:["наставник"],themes:["ии","спорт"],t:"≈ 4 ч"},
+ {n:"Цифровая педагогика с ВШЭ",m:"Управление образованием в цифровой среде",roles:["педагог"],themes:["цифровая педагогика","ии"],t:"≈ 15 ч"}
+];
+const MATS=["Методические материалы Центра","Записи мероприятий и вебинаров","Бесплатные модули «Цифрового Машука»"];
+const log=document.getElementById('log'),chips=document.getElementById('chips');
+let picked={role:null,theme:null};
+const KW={role:[["педагог","учител","воспитател","школ"],["тренер","наставник","спорт"],["студент","вуз","магистрант"],["врач","медик","медицин"],["госслуж","администрац","чиновник"],["руководител","проект","соцработник"]],
+rm:["педагог","наставник","студент","врач","госслужащий","руководитель"],
+theme:[["ии","искусственн","нейросет","chatgpt"],["наставнич","ментор"],["молодёж","одарён","талантл"],["театр","сцен","творчес"],["цифров","дот"],["спорт","медицин"]],
+tm:["ии","наставничество","молодёжь","театр","цифровая педагогика","спорт"]};
+function bot(t){const r=document.createElement('div');r.className='row';r.innerHTML='<div class="fox">🦊</div>';const m=document.createElement('div');m.className='msg bot';m.textContent=t;r.appendChild(m);log.appendChild(r);log.scrollTop=1e6;}
+function me(t){const m=document.createElement('div');m.className='msg me';m.textContent=t;log.appendChild(m);log.scrollTop=1e6;}
+function chipsFor(kind){
+ chips.innerHTML='';
+ const labels=kind==='role'?["Я педагог","Я тренер","Я студент","Я врач","Госслужащий","Руковожу проектами"]:["ИИ в работе","Наставничество","Работа с молодёжью","Театр и творчество","Цифровая педагогика","Спорт / медицина"];
+ const vals=kind==='role'?KW.rm:KW.tm;
+ labels.forEach((l,i)=>{const c=document.createElement('button');c.className='chip';c.textContent=l;c.onclick=()=>{chips.innerHTML='';me(l);if(kind==='role')picked.role=vals[i];else picked.theme=vals[i];next(kind);};chips.appendChild(c);});
+}
+function next(kind){
+ if(kind==='role'&&!picked.theme){setTimeout(()=>{bot("Принял! А что хотите развить в первую очередь?");chipsFor('theme');},300);return;}
+ if(!picked.role){setTimeout(()=>{bot("Ясно! Уточню ещё: кем вы работаете или учитесь?");chipsFor('role');},300);return;}
+ setTimeout(result,350);
+}
+function detect(t,d){t=t.toLowerCase();for(let i=0;i<d.length;i++)if(d[i].some(k=>t.includes(k)))return i;return null;}
+function submit(){
+ const inp=document.getElementById('inp');const v=inp.value.trim();if(!v)return;inp.value='';me(v);
+ if(!picked.role){const r=detect(v,KW.role);if(r!==null){picked.role=KW.rm[r];next('role');return;}}
+ if(!picked.theme){const th=detect(v,KW.theme);if(th!==null){picked.theme=KW.tm[th];next('theme');return;}}
+ if(!picked.role){bot("Понял! А кем вы работаете?");chipsFor('role');}
+ else{bot("Понял! А что хотите развить в первую очередь?");chipsFor('theme');}
+}
+document.getElementById('send').onclick=submit;
+document.getElementById('inp').onkeydown=e=>{if(e.key==='Enter')submit();};
+function result(){
+ const ranked=C.map(c=>{let s=40;if(picked.role&&c.roles.includes(picked.role))s+=28;if(picked.theme&&c.themes.includes(picked.theme))s+=22;return{c,s:Math.min(98,s)};}).sort((a,b)=>b.s-a.s).slice(0,3);
+ const w=document.querySelector('.mw');
+ w.innerHTML=`<div class="top"><span class="brand">ЦИФРОВОЙ МАШУК</span><span class="logo">МАШУК · ЦЕНТР ЗНАНИЙ</span></div>
+ <div class="res"><h3>ВАША ПОДБОРКА</h3><p class="sub">3 курса под ваш профиль · удостоверение ЦЗ «Машук» после итоговой работы</p>
+ ${ranked.map((r,i)=>`<div class="card"><div><p class="t">${r.c.n}</p><p class="m">${r.c.m} · ${r.c.t}</p><span class="pill ${i===0?'r':'b'}">${i===0?'рекомендуем':'подойдёт'}</span></div><span class="pct">${r.s}%</span></div>`).join('')}
+ <div class="mats"><p class="lbl">ДОПОЛНИТЕЛЬНЫЕ МАТЕРИАЛЫ</p>
+ ${MATS.map(m=>`<button class="mat" data-m="${m}"><span>${m}</span><span>↗</span></button>`).join('')}</div>
+ <div class="cta"><button class="pri" id="cta">Записаться на «${ranked[0].c.n}»</button><button class="sec" id="re">Пройти заново</button></div></div>`;
+ document.getElementById('re').onclick=()=>location.reload();
+ w.querySelectorAll('.mat').forEach(b=>b.onclick=()=>alert('Демо: здесь откроются «'+b.dataset.m+'»'));
+}
+bot("Здравствуйте! Я лис-помощник Цифрового Машука 🦊 Подберу курс за пару минут. Расскажите, кем работаете или учитесь?");
+chipsFor('role');
+</script>
+</body>
+</html>
